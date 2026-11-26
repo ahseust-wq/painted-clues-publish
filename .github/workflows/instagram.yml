@@ -1,0 +1,64 @@
+# Posts Painted Clues Reels/carousels to Instagram when they are due (times in publish_schedule.json).
+# GitHub runs scheduled workflows in UTC and sometimes a few minutes late; the bot allows up to 6 h.
+name: Instagram publisher
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'          # every 15 minutes
+  workflow_dispatch:                # "Run workflow" button in the Actions tab
+    inputs:
+      post_id:
+        description: 'Post one item now (e.g. c003). Leave empty to post whatever is due.'
+        required: false
+        default: ''
+      kind:
+        description: 'reel or carousel'
+        required: false
+        default: 'reel'
+
+permissions:
+  contents: write                   # to commit publish_log_instagram.json (prevents double posts)
+
+concurrency:
+  group: instagram-publisher        # never two runs at once
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: pip install -r requirements.txt
+
+      - name: Post what is due
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_HOST: ${{ vars.IG_HOST }}
+          PUBLIC_BASE_URL: ${{ vars.PUBLIC_BASE_URL }}
+          POST_ID: ${{ github.event.inputs.post_id }}
+          POST_KIND: ${{ github.event.inputs.kind }}
+        run: |
+          if [ -n "$POST_ID" ]; then
+            python instagram_publisher.py post "$POST_ID" --kind "${POST_KIND:-reel}"
+          else
+            python instagram_publisher.py run
+          fi
+
+      - name: Save the post log
+        if: always()
+        run: |
+          git config user.name  "painted-clues-bot"
+          git config user.email "painted-clues-bot@users.noreply.github.com"
+          git add publish_log_instagram.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Instagram: log posts"
+            git pull --rebase --autostash
+            git push
+          fi
