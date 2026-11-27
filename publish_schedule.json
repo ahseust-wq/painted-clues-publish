@@ -1,97 +1,263 @@
 {
- "_readme": "Painted Clues publishing schedule. Times are local to 'timezone'. Edit dates/times/text here; both publisher scripts read this file. 'youtube' and 'instagram' blocks can be removed per item to skip that platform.",
+ "_readme": "Painted Clues publishing schedule. Times are local to 'timezone'. Edit dates/times/text here; both publisher scripts read this file. Instagram: 'date'/'time' = the Reel, 'carousel_date'/'carousel_time' = the 7-slide carousel from carousels/<id>/. Remove a block or key to skip that post.",
  "timezone": "Europe/Berlin",
- "channel_hashtags_youtube": ["#arthistory", "#painting", "#paintedclues"],
+ "channel_hashtags_youtube": [
+  "#arthistory",
+  "#painting",
+  "#paintedclues"
+ ],
  "instagram_hashtags": "#arthistory #painting #artmystery #oldmasters #museum #artfacts #lookcloser #paintedclues #arthistorymemes #artlovers",
  "playlists": {
   "short": "Painted Clues · Daily Clues",
   "deepdive": "Painted Clues · Sunday Deep Dives"
  },
  "items": [
-  {"id": "c001", "kind": "short", "file": "out/c001_short.mp4",
-   "youtube": {"date": "2026-11-29", "time": "18:00",
+  {
+   "id": "c001",
+   "kind": "short",
+   "file": "out/c001_short.mp4",
+   "youtube": {
+    "date": "2026-11-29",
+    "time": "18:00",
     "title": "The Laughing Cavalier Isn't Laughing. Look Again.",
     "hook": "He's called The Laughing Cavalier, but his lips stay shut. In 1600s Holland, a calm face meant status, while wide open grins were painted on drinkers, fools and peasants.",
     "good_to_know": "Hals never called him that; the title was added in the 1800s.",
-    "tags": ["Frans Hals", "Laughing Cavalier", "Judith Leyster", "Dutch Golden Age", "why no smiles in old portraits"]},
-   "instagram": {"date": "2026-11-29", "time": "19:00",
-    "send": "Send this to the friend who never smiles in photos."},
-   "credits": ["Frans Hals, The Laughing Cavalier, 1624, Wallace Collection, London", "Judith Leyster, The Jolly Toper, 1629, Rijksmuseum, Amsterdam"],
-   "tomorrow": "Mona Lisa's missing eyebrows"},
-
-  {"id": "c002", "kind": "short", "file": "out/c002_short.mp4",
-   "youtube": {"date": "2026-11-30", "time": "18:00",
+    "tags": [
+     "Frans Hals",
+     "Laughing Cavalier",
+     "Judith Leyster",
+     "Dutch Golden Age",
+     "why no smiles in old portraits"
+    ]
+   },
+   "instagram": {
+    "date": "2026-11-29",
+    "time": "19:00",
+    "send": "Send this to the friend who never smiles in photos.",
+    "carousel_date": "2026-11-29",
+    "carousel_time": "12:00"
+   },
+   "credits": [
+    "Frans Hals, The Laughing Cavalier, 1624, Wallace Collection, London",
+    "Judith Leyster, The Jolly Toper, 1629, Rijksmuseum, Amsterdam"
+   ],
+   "tomorrow": "Mona Lisa's missing eyebrows"
+  },
+  {
+   "id": "c002",
+   "kind": "short",
+   "file": "out/c002_short.mp4",
+   "youtube": {
+    "date": "2026-11-30",
+    "time": "18:00",
     "title": "Mona Lisa Has No Eyebrows. Look Again.",
     "hook": "Not one hair. Plucked brows and a shaved hairline were the fashion, as a portrait from 1460 shows. But a 240-megapixel scan in 2007 changed the answer.",
     "good_to_know": "Engineer Pascal Cotte reported a trace of a single eyebrow hair in his 2007 multispectral scan.",
-    "tags": ["Mona Lisa", "Leonardo da Vinci", "Mona Lisa eyebrows", "Rogier van der Weyden", "Louvre"]},
-   "instagram": {"date": "2026-11-30", "time": "19:00",
-    "send": "Send this to the friend who draws on their eyebrows every morning."},
-   "credits": ["Leonardo da Vinci, Mona Lisa, c. 1503–19, Louvre, Paris", "Rogier van der Weyden, Portrait of a Lady, c. 1460, National Gallery of Art, Washington"],
-   "tomorrow": "The baby with a 40-year-old's face"},
-
-  {"id": "c003", "kind": "short", "file": "out/c003_short.mp4",
-   "youtube": {"date": "2026-12-01", "time": "18:00",
+    "tags": [
+     "Mona Lisa",
+     "Leonardo da Vinci",
+     "Mona Lisa eyebrows",
+     "Rogier van der Weyden",
+     "Louvre"
+    ]
+   },
+   "instagram": {
+    "date": "2026-11-30",
+    "time": "19:00",
+    "send": "Send this to the friend who draws on their eyebrows every morning.",
+    "carousel_date": "2026-11-30",
+    "carousel_time": "12:00"
+   },
+   "credits": [
+    "Leonardo da Vinci, Mona Lisa, c. 1503–19, Louvre, Paris",
+    "Rogier van der Weyden, Portrait of a Lady, c. 1460, National Gallery of Art, Washington"
+   ],
+   "tomorrow": "The baby with a 40-year-old's face"
+  },
+  {
+   "id": "c003",
+   "kind": "short",
+   "file": "out/c003_short.mp4",
+   "youtube": {
+    "date": "2026-12-01",
+    "time": "18:00",
     "title": "Berlinghiero's Madonna: Look Again at the Baby",
     "hook": "Medieval painters showed Jesus as a 'little man': born complete, wise and perfect. Almost 300 years later, Raphael painted a real, chubby baby.",
     "good_to_know": "The church behind Raphael's Madonna is believed to be a real one near Urbino.",
-    "tags": ["medieval babies", "Berlinghiero", "Raphael", "Small Cowper Madonna", "medieval art"]},
-   "instagram": {"date": "2026-12-01", "time": "19:00",
-    "send": "Send this to the friend who just had a baby."},
-   "credits": ["Berlinghiero, Madonna and Child, c. 1230, The Metropolitan Museum of Art, New York", "Raphael, The Small Cowper Madonna, c. 1505, National Gallery of Art, Washington"],
-   "tomorrow": "Eyes that follow you around the room"},
-
-  {"id": "c004", "kind": "short", "file": "out/c004_short.mp4",
-   "youtube": {"date": "2026-12-02", "time": "18:00",
+    "tags": [
+     "medieval babies",
+     "Berlinghiero",
+     "Raphael",
+     "Small Cowper Madonna",
+     "medieval art"
+    ]
+   },
+   "instagram": {
+    "date": "2026-12-01",
+    "time": "19:00",
+    "send": "Send this to the friend who just had a baby.",
+    "carousel_date": "2026-12-01",
+    "carousel_time": "12:00"
+   },
+   "credits": [
+    "Berlinghiero, Madonna and Child, c. 1230, The Metropolitan Museum of Art, New York",
+    "Raphael, The Small Cowper Madonna, c. 1505, National Gallery of Art, Washington"
+   ],
+   "tomorrow": "Eyes that follow you around the room"
+  },
+  {
+   "id": "c004",
+   "kind": "short",
+   "file": "out/c004_short.mp4",
+   "youtube": {
+    "date": "2026-12-02",
+    "time": "18:00",
     "title": "Dürer's Self-Portrait Is Watching You. Mona Lisa Isn't.",
     "hook": "A face painted looking straight out seems to follow you from any angle. But when researchers measured the Mona Lisa's gaze in 2019, she was looking about 15 degrees to your right.",
     "good_to_know": "Study: Horstmann & Loth, Bielefeld University, published in i-Perception (2019).",
-    "tags": ["Mona Lisa effect", "Albrecht Dürer", "Dürer self-portrait", "Mona Lisa", "eyes follow you"]},
-   "instagram": {"date": "2026-12-02", "time": "19:00",
-    "send": "Send this to the friend who swears a portrait was looking at them."},
-   "credits": ["Albrecht Dürer, Self-Portrait, 1500, Alte Pinakothek, Munich", "Leonardo da Vinci, Mona Lisa, c. 1503–19, Louvre, Paris"],
-   "tomorrow": "The painting with too many vertebrae"},
-
-  {"id": "c005", "kind": "short", "file": "out/c005_short.mp4",
-   "youtube": {"date": "2026-12-03", "time": "18:00",
+    "tags": [
+     "Mona Lisa effect",
+     "Albrecht Dürer",
+     "Dürer self-portrait",
+     "Mona Lisa",
+     "eyes follow you"
+    ]
+   },
+   "instagram": {
+    "date": "2026-12-02",
+    "time": "19:00",
+    "send": "Send this to the friend who swears a portrait was looking at them.",
+    "carousel_date": "2026-12-02",
+    "carousel_time": "12:00"
+   },
+   "credits": [
+    "Albrecht Dürer, Self-Portrait, 1500, Alte Pinakothek, Munich",
+    "Leonardo da Vinci, Mona Lisa, c. 1503–19, Louvre, Paris"
+   ],
+   "tomorrow": "The painting with too many vertebrae"
+  },
+  {
+   "id": "c005",
+   "kind": "short",
+   "file": "out/c005_short.mp4",
+   "youtube": {
+    "date": "2026-12-03",
+    "time": "18:00",
     "title": "La Grande Odalisque: Look Again at Her Back",
     "hook": "Critics in 1819 said her back was too long. Ingres did it on purpose, and Botticelli's Venus can't really stand on her own leg either.",
     "good_to_know": "A 2004 medical study agreed: several vertebrae too many.",
-    "tags": ["La Grande Odalisque", "Ingres", "Birth of Venus", "Botticelli", "art anatomy"]},
-   "instagram": {"date": "2026-12-03", "time": "19:00",
-    "send": "Send this to the friend who always complains about their back."},
-   "credits": ["Jean-Auguste-Dominique Ingres, La Grande Odalisque, 1814, Louvre, Paris", "Sandro Botticelli, The Birth of Venus, c. 1485, Uffizi, Florence"],
-   "tomorrow": "A face hidden on a human skin"},
-
-  {"id": "c006", "kind": "short", "file": "out/c006_short.mp4",
-   "youtube": {"date": "2026-12-04", "time": "18:00",
+    "tags": [
+     "La Grande Odalisque",
+     "Ingres",
+     "Birth of Venus",
+     "Botticelli",
+     "art anatomy"
+    ]
+   },
+   "instagram": {
+    "date": "2026-12-03",
+    "time": "19:00",
+    "send": "Send this to the friend who always complains about their back.",
+    "carousel_date": "2026-12-03",
+    "carousel_time": "12:00"
+   },
+   "credits": [
+    "Jean-Auguste-Dominique Ingres, La Grande Odalisque, 1814, Louvre, Paris",
+    "Sandro Botticelli, The Birth of Venus, c. 1485, Uffizi, Florence"
+   ],
+   "tomorrow": "A face hidden on a human skin"
+  },
+  {
+   "id": "c006",
+   "kind": "short",
+   "file": "out/c006_short.mp4",
+   "youtube": {
+    "date": "2026-12-04",
+    "time": "18:00",
     "title": "The Last Judgment: Once You See His Face…",
     "hook": "The face on the skin St Bartholomew holds is widely believed to be Michelangelo's. Caravaggio went further and painted himself as Goliath's severed head.",
     "good_to_know": "Caravaggio was under sentence for a 1606 killing and hoping for a papal pardon when he painted it.",
-    "tags": ["Michelangelo", "Last Judgment", "Sistine Chapel", "Caravaggio", "David with the Head of Goliath", "hidden self portrait"]},
-   "instagram": {"date": "2026-12-04", "time": "19:00",
-    "send": "Send this to the friend who hides in every group photo."},
-   "credits": ["Michelangelo, The Last Judgment, 1536–41, Sistine Chapel, Vatican", "Caravaggio, David with the Head of Goliath, c. 1610, Galleria Borghese, Rome"],
-   "tomorrow": "What Napoleon's hand is really doing"},
-
-  {"id": "c007", "kind": "short", "file": "out/c007_short.mp4",
-   "youtube": {"date": "2026-12-05", "time": "18:00",
+    "tags": [
+     "Michelangelo",
+     "Last Judgment",
+     "Sistine Chapel",
+     "Caravaggio",
+     "David with the Head of Goliath",
+     "hidden self portrait"
+    ]
+   },
+   "instagram": {
+    "date": "2026-12-04",
+    "time": "19:00",
+    "send": "Send this to the friend who hides in every group photo.",
+    "carousel_date": "2026-12-04",
+    "carousel_time": "12:00"
+   },
+   "credits": [
+    "Michelangelo, The Last Judgment, 1536–41, Sistine Chapel, Vatican",
+    "Caravaggio, David with the Head of Goliath, c. 1610, Galleria Borghese, Rome"
+   ],
+   "tomorrow": "What Napoleon's hand is really doing"
+  },
+  {
+   "id": "c007",
+   "kind": "short",
+   "file": "out/c007_short.mp4",
+   "youtube": {
+    "date": "2026-12-05",
+    "time": "18:00",
     "title": "Napoleon in His Study: Look Again at His Hand",
     "hook": "Not a stomach ache. The hand-in-waistcoat was an 18th-century gentleman's pose, older than Napoleon. And the famous rearing horse in the Alps? He crossed on a mule.",
     "good_to_know": "Napoleon reportedly refused to sit for the Alps portrait; David used a stand-in.",
-    "tags": ["Napoleon", "Jacques-Louis David", "Napoleon Crossing the Alps", "hand in waistcoat", "propaganda art"]},
-   "instagram": {"date": "2026-12-05", "time": "19:00",
-    "send": "Send this to the friend who has a signature photo pose."},
-   "credits": ["Jacques-Louis David, The Emperor Napoleon in His Study at the Tuileries, 1812, National Gallery of Art, Washington", "Jacques-Louis David, Napoleon Crossing the Alps, 1801, Belvedere, Vienna"],
-   "tomorrow": "Sunday: Mona Lisa, 7 secrets in one painting"},
-
-  {"id": "w01", "kind": "deepdive", "file": "out/w01_deepdive.mp4", "thumbnail": "thumbnails/w01_thumb.jpg", "chapters": "out/w01_chapters.txt",
-   "youtube": {"date": "2026-12-06", "time": "16:00",
+    "tags": [
+     "Napoleon",
+     "Jacques-Louis David",
+     "Napoleon Crossing the Alps",
+     "hand in waistcoat",
+     "propaganda art"
+    ]
+   },
+   "instagram": {
+    "date": "2026-12-05",
+    "time": "19:00",
+    "send": "Send this to the friend who has a signature photo pose.",
+    "carousel_date": "2026-12-05",
+    "carousel_time": "12:00"
+   },
+   "credits": [
+    "Jacques-Louis David, The Emperor Napoleon in His Study at the Tuileries, 1812, National Gallery of Art, Washington",
+    "Jacques-Louis David, Napoleon Crossing the Alps, 1801, Belvedere, Vienna"
+   ],
+   "tomorrow": "Sunday: Mona Lisa, 7 secrets in one painting"
+  },
+  {
+   "id": "w01",
+   "kind": "deepdive",
+   "file": "out/w01_deepdive.mp4",
+   "thumbnail": "thumbnails/w01_thumb.jpg",
+   "chapters": "out/w01_chapters.txt",
+   "youtube": {
+    "date": "2026-12-06",
+    "time": "16:00",
     "title": "Mona Lisa: 7 Secrets You Walked Past. Look Again.",
     "hook": "Millions walk past her every year. Almost nobody sees these seven things: who she really was, the missing eyebrows, the smile that vanishes, the gaze that doesn't follow you, two horizons that don't match, the wood she's painted on, and the theft that made her famous.",
     "good_to_know": "Sources include the 1503 margin note by Agostino Vespucci (Heidelberg University Library, found 2005), Margaret Livingstone (2000) on the smile, Horstmann & Loth (2019) on the gaze, and Pascal Cotte's 2007 scan.",
-    "tags": ["Mona Lisa", "Leonardo da Vinci", "Mona Lisa secrets", "Louvre", "Mona Lisa theft 1911", "art history documentary", "Lisa Gherardini"]},
-   "credits": ["Leonardo da Vinci, Mona Lisa, c. 1503–19, Louvre, Paris", "Rogier van der Weyden, Portrait of a Lady, c. 1460, National Gallery of Art, Washington", "Albrecht Dürer, Self-Portrait, 1500, Alte Pinakothek, Munich"],
-   "tomorrow": "Next Sunday: The Ambassadors"}
+    "tags": [
+     "Mona Lisa",
+     "Leonardo da Vinci",
+     "Mona Lisa secrets",
+     "Louvre",
+     "Mona Lisa theft 1911",
+     "art history documentary",
+     "Lisa Gherardini"
+    ]
+   },
+   "credits": [
+    "Leonardo da Vinci, Mona Lisa, c. 1503–19, Louvre, Paris",
+    "Rogier van der Weyden, Portrait of a Lady, c. 1460, National Gallery of Art, Washington",
+    "Albrecht Dürer, Self-Portrait, 1500, Alte Pinakothek, Munich"
+   ],
+   "tomorrow": "Next Sunday: The Ambassadors"
+  }
  ]
 }

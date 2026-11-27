@@ -90,14 +90,28 @@ def local_dt(sched, date, time_):
     return dt.datetime.fromisoformat(f'{date}T{time_}').replace(tzinfo=ZoneInfo(sched['timezone']))
 
 
-def caption(sched, it):
+def tomorrow_line(it):
+    t = it.get('tomorrow', '')
+    if not t:
+        return ''
+    return (t if t.startswith(('Sunday', 'Next', 'Tomorrow')) else f'Tomorrow: {t}') + ". Follow so you don't miss it."
+
+
+def caption(sched, it, kind='reel'):
+    """Reel caption, or the carousel version: same story, but it asks for the swipe and the save."""
     y = it.get('youtube', {})
     ig = it['instagram']
-    parts = [ig.get('title') or y.get('title', ''), '', ig.get('hook') or y.get('hook', ''), '']
+    title = ig.get('title') or y.get('title', '')
+    hook = ig.get('hook') or y.get('hook', '')
+    if kind == 'carousel':
+        parts = [ig.get('carousel_title') or f'{title} Swipe for the evidence →', '',
+                 ig.get('carousel_hook') or hook, '', 'Save this case for your next museum visit.', '']
+    else:
+        parts = [title, '', hook, '']
     if ig.get('send'):
         parts += [ig['send'], '']
-    if it.get('tomorrow'):
-        parts += [f"Tomorrow: {it['tomorrow']}. Follow so you don't miss it.", '']
+    if tomorrow_line(it):
+        parts += [tomorrow_line(it), '']
     parts += ['Paintings (public domain): ' + ' · '.join(it['credits']), '', sched.get('instagram_hashtags', '')]
     return '\n'.join(parts)[:2200]
 
@@ -123,6 +137,45 @@ def carousel_files(it):
     if not os.path.isdir(folder):
         return []
     return sorted(f for f in os.listdir(folder) if f.lower().endswith(('.jpg', '.jpeg')))[:10]
+
+
+def jpeg_size(path):
+    """Width and height from a JPEG header (no Pillow needed on GitHub)."""
+    with open(path, 'rb') as f:
+        data = f.read()
+    if data[:2] != b'\xff\xd8':
+        return None
+    i = 2
+    while i < len(data) - 9:
+        if data[i] != 0xFF:
+            i += 1; continue
+        marker = data[i + 1]
+        if marker in (0xC0, 0xC1, 0xC2):
+            return int.from_bytes(data[i + 7:i + 9], 'big'), int.from_bytes(data[i + 5:i + 7], 'big')
+        i += 2 + int.from_bytes(data[i + 2:i + 4], 'big')
+    return None
+
+
+def carousel_problem(it):
+    """Instagram rules: 2-10 JPEG images, aspect between 4:5 and 1.91:1, all the same shape, under 8 MB each."""
+    files = carousel_files(it)
+    if len(files) < 2:
+        return f"carousels/{it['id']} needs at least 2 JPEG images"
+    shapes = set()
+    for name in files:
+        p = os.path.join(HERE, CAROUSEL_DIR, it['id'], name)
+        if os.path.getsize(p) > 8 * 1024 * 1024:
+            return f'{name} is over 8 MB'
+        wh = jpeg_size(p)
+        if not wh:
+            return f'{name} is not a readable JPEG'
+        ratio = wh[0] / wh[1]
+        if ratio < 0.8 - 0.01 or ratio > 1.91 + 0.01:
+            return f'{name} is {wh[0]}x{wh[1]}; Instagram needs between 4:5 and 1.91:1'
+        shapes.add(round(ratio, 3))
+    if len(shapes) > 1:
+        return 'carousel images have different shapes; Instagram crops them all to the first one'
+    return None
 
 
 def url_ok(url):
@@ -192,15 +245,16 @@ def publish_reel(s, sched, it):
 def publish_carousel(s, sched, it):
     if not s['base']:
         raise RuntimeError('carousels need PUBLIC_BASE_URL (Instagram only takes images from a web address)')
+    problem = carousel_problem(it)
+    if problem:
+        raise RuntimeError(problem)
     urls = [f"{s['base']}/{CAROUSEL_DIR}/{it['id']}/{n}" for n in carousel_files(it)]
-    if len(urls) < 2:
-        raise RuntimeError('a carousel needs at least 2 images')
     for u in urls:
         if not url_ok(u):
             raise RuntimeError(f'{u} is not online yet')
     kids = [api(s, 'POST', f"{s['ig']}/media", image_url=u, is_carousel_item='true')['id'] for u in urls]
     parent = api(s, 'POST', f"{s['ig']}/media", media_type='CAROUSEL', children=','.join(kids),
-                 caption=caption(sched, it))
+                 caption=caption(sched, it, 'carousel'))
     wait_ready(s, parent['id'], minutes=5)
     return api(s, 'POST', f"{s['ig']}/media_publish", creation_id=parent['id'])['id']
 
@@ -233,7 +287,9 @@ def do_job(s, sched, log, key, kind, it, dry):
         if not carousel_files(it):
             print(f'  {key}: no images in {CAROUSEL_DIR}/{it["id"]}, skipped'); return
         if dry:
-            print(f'  {key}: would post carousel {CAROUSEL_DIR}/{it["id"]} ({len(carousel_files(it))} images)'); return
+            problem = carousel_problem(it)
+            print(f'  {key}: would post carousel {CAROUSEL_DIR}/{it["id"]} ({len(carousel_files(it))} images)'
+                  + (f'  PROBLEM: {problem}' if problem else '') + f'\n{caption(sched, it, "carousel")}\n'); return
         mid = publish_carousel(s, sched, it)
     log['posts'][key] = dict(media_id=mid, posted=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'))
     save_json(LOG, log)
@@ -285,7 +341,8 @@ def cmd_plan(a):
         if kind == 'reel':
             ok = bool(reel_local(it)) and (not s['base'] or a.offline or url_ok(reel_url(s, it)))
         else:
-            ok = len(carousel_files(it)) >= 2 and bool(s['base'])
+            ok = not carousel_problem(it) and bool(s['base']) and (a.offline or all(
+                url_ok(f"{s['base']}/{CAROUSEL_DIR}/{it['id']}/{n}") for n in carousel_files(it)[:1]))
         state = 'POSTED' if done else ('NOT ONLINE / MISSING' if not ok else ('due now' if when <= now else 'ready'))
         print(f"{when:%a %d %b %H:%M}  {key:14}  {state:20}  {(it.get('youtube') or {}).get('title', '')}")
 
