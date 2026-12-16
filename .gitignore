@@ -2,3 +2,4 @@ ig_config.json
 token*.json
 client_secret.json
 *.tmp
+_site/

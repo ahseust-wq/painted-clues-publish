@@ -139,10 +139,44 @@ def carousel_files(it):
     return sorted(f for f in os.listdir(folder) if f.lower().endswith(('.jpg', '.jpeg')))[:10]
 
 
-def jpeg_size(path):
+LFS_POINTER = b'version https://git-lfs'
+
+
+def lfs_pointer(path):
+    """In the GitHub Actions checkout, LFS files are small pointer texts: 'version https://git-lfs ... size N'."""
+    try:
+        with open(path, 'rb') as f:
+            head = f.read(200)
+    except OSError:
+        return None
+    if not head.startswith(LFS_POINTER):
+        return None
+    for line in open(path, encoding='utf-8', errors='ignore'):
+        if line.startswith('size '):
+            return int(line.split()[1])
+    return 0
+
+
+def real_size(path):
+    n = lfs_pointer(path)
+    return os.path.getsize(path) if n is None else n
+
+
+def jpeg_bytes(path, url=None):
+    """The JPEG itself: from disk, or from the published URL when the checkout only has the LFS pointer."""
+    if lfs_pointer(path) is None:
+        with open(path, 'rb') as f:
+            return f.read()
+    if not url:
+        return b''
+    import requests
+    r = requests.get(url, timeout=60)
+    return r.content if r.status_code == 200 else b''
+
+
+def jpeg_size(path, url=None):
     """Width and height from a JPEG header (no Pillow needed on GitHub)."""
-    with open(path, 'rb') as f:
-        data = f.read()
+    data = jpeg_bytes(path, url)
     if data[:2] != b'\xff\xd8':
         return None
     i = 2
@@ -156,7 +190,7 @@ def jpeg_size(path):
     return None
 
 
-def carousel_problem(it):
+def carousel_problem(it, base=''):
     """Instagram rules: 2-10 JPEG images, aspect between 4:5 and 1.91:1, all the same shape, under 8 MB each."""
     files = carousel_files(it)
     if len(files) < 2:
@@ -164,9 +198,11 @@ def carousel_problem(it):
     shapes = set()
     for name in files:
         p = os.path.join(HERE, CAROUSEL_DIR, it['id'], name)
-        if os.path.getsize(p) > 8 * 1024 * 1024:
+        if real_size(p) > 8 * 1024 * 1024:
             return f'{name} is over 8 MB'
-        wh = jpeg_size(p)
+        wh = jpeg_size(p, f"{base}/{CAROUSEL_DIR}/{it['id']}/{name}" if base else None)
+        if not wh and not base and lfs_pointer(p) is not None:
+            continue                                # LFS pointer and nowhere to fetch it from: can't check here
         if not wh:
             return f'{name} is not a readable JPEG'
         ratio = wh[0] / wh[1]
@@ -179,11 +215,19 @@ def carousel_problem(it):
 
 
 def url_ok(url):
-    """github.io can take a minute or two to publish a new push; skip until the file is really online."""
+    """True only when the real file is online. github.io can take a minute or two to publish, and a branch-built
+    Pages site would serve the LFS pointer text instead of the video, which Instagram rejects."""
     import requests
     try:
-        r = requests.head(url, timeout=20, allow_redirects=True)
-        return r.status_code == 200
+        r = requests.get(url, timeout=30, stream=True, headers={'Range': 'bytes=0-63'})
+        head = next(r.iter_content(64), b'')
+        r.close()
+        if r.status_code not in (200, 206):
+            return False
+        if head.startswith(LFS_POINTER):
+            print(f'  {url} serves an LFS pointer, not the file: set Pages source to "GitHub Actions" (pages.yml)')
+            return False
+        return True
     except Exception:
         return False
 
@@ -245,13 +289,13 @@ def publish_reel(s, sched, it):
 def publish_carousel(s, sched, it):
     if not s['base']:
         raise RuntimeError('carousels need PUBLIC_BASE_URL (Instagram only takes images from a web address)')
-    problem = carousel_problem(it)
-    if problem:
-        raise RuntimeError(problem)
     urls = [f"{s['base']}/{CAROUSEL_DIR}/{it['id']}/{n}" for n in carousel_files(it)]
     for u in urls:
         if not url_ok(u):
-            raise RuntimeError(f'{u} is not online yet')
+            raise RuntimeError(f'{u} is not online yet (Pages deploy still running, or not in the upcoming window)')
+    problem = carousel_problem(it, s['base'])
+    if problem:
+        raise RuntimeError(problem)
     kids = [api(s, 'POST', f"{s['ig']}/media", image_url=u, is_carousel_item='true')['id'] for u in urls]
     parent = api(s, 'POST', f"{s['ig']}/media", media_type='CAROUSEL', children=','.join(kids),
                  caption=caption(sched, it, 'carousel'))
@@ -287,7 +331,7 @@ def do_job(s, sched, log, key, kind, it, dry):
         if not carousel_files(it):
             print(f'  {key}: no images in {CAROUSEL_DIR}/{it["id"]}, skipped'); return
         if dry:
-            problem = carousel_problem(it)
+            problem = carousel_problem(it, s['base'])
             print(f'  {key}: would post carousel {CAROUSEL_DIR}/{it["id"]} ({len(carousel_files(it))} images)'
                   + (f'  PROBLEM: {problem}' if problem else '') + f'\n{caption(sched, it, "carousel")}\n'); return
         mid = publish_carousel(s, sched, it)
@@ -341,7 +385,7 @@ def cmd_plan(a):
         if kind == 'reel':
             ok = bool(reel_local(it)) and (not s['base'] or a.offline or url_ok(reel_url(s, it)))
         else:
-            ok = not carousel_problem(it) and bool(s['base']) and (a.offline or all(
+            ok = not carousel_problem(it, '' if a.offline else s['base']) and bool(s['base']) and (a.offline or all(
                 url_ok(f"{s['base']}/{CAROUSEL_DIR}/{it['id']}/{n}") for n in carousel_files(it)[:1]))
         state = 'POSTED' if done else ('NOT ONLINE / MISSING' if not ok else ('due now' if when <= now else 'ready'))
         print(f"{when:%a %d %b %H:%M}  {key:14}  {state:20}  {(it.get('youtube') or {}).get('title', '')}")

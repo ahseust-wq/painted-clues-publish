@@ -1,0 +1,62 @@
+# Publishes the Reels and carousel images that are stored in Git LFS to GitHub Pages.
+# GitHub Pages can't serve LFS files directly, so this workflow downloads the real files and deploys them.
+# Repo settings -> Pages -> Build and deployment -> Source: "GitHub Actions" (not "Deploy from a branch").
+name: Publish media to Pages
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['publish_log_instagram.json']   # the bot's own log commits don't need a redeploy
+  schedule:
+    - cron: '37 2 * * *'                            # daily 02:37 UTC: moves the window of upcoming posts forward
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      PAGES_DAYS_AHEAD: ${{ vars.PAGES_DAYS_AHEAD || '4' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false                                  # only the files due soon are downloaded, below
+
+      # Keep downloaded LFS objects between runs, so each video is downloaded from LFS only once
+      # (saves the monthly LFS bandwidth allowance).
+      - uses: actions/cache@v4
+        with:
+          path: .git/lfs/objects
+          key: lfs-${{ github.run_id }}
+          restore-keys: lfs-
+
+      - name: Download the media due in the next days
+        run: |
+          FILES=$(python3 pages_site.py list)
+          echo "LFS files: $FILES"
+          if [ "$FILES" != "NONE" ]; then
+            git lfs install --local
+            git lfs pull --include="$FILES"
+          fi
+
+      - name: Build the site
+        run: python3 pages_site.py build
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

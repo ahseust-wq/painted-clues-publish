@@ -29,6 +29,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: false                # media stays as LFS pointers here; Instagram fetches it from GitHub Pages
 
       - uses: actions/setup-python@v5
         with:
