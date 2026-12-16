@@ -91,7 +91,7 @@ def local_dt(sched, date, time_):
 
 
 def tomorrow_line(it):
-    t = it.get('tomorrow', '')
+    t = it.get('instagram_tomorrow') or it.get('tomorrow', '')
     if not t:
         return ''
     return (t if t.startswith(('Sunday', 'Next', 'Tomorrow')) else f'Tomorrow: {t}') + ". Follow so you don't miss it."
