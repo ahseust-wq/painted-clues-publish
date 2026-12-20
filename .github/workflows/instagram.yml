@@ -1,5 +1,5 @@
 # Posts Painted Clues Reels/carousels to Instagram when they are due (times in publish_schedule.json).
-# GitHub runs scheduled workflows in UTC and sometimes a few minutes late; the bot allows up to 6 h.
+# GitHub runs scheduled workflows in UTC and sometimes a few minutes late; the bot allows up to 20 h.
 name: Instagram publisher
 
 on:

@@ -43,7 +43,10 @@ SCHEDULE = os.path.join(HERE, 'publish_schedule.json')
 LOG = os.path.join(HERE, 'publish_log_instagram.json')
 CONFIG = os.path.join(HERE, 'ig_config.json')
 API_VERSION = os.environ.get('IG_API_VERSION', 'v25.0')
-GRACE_HOURS = 6            # GitHub's scheduled runs can be late; a post up to this late still goes out
+BLOCK_CODES = ('4 ', '9 ', '368 ', '17 ', '32 ', '613 ')  # Instagram "we restrict certain activity" / rate limits
+COOLDOWN_HOURS = 12        # after such an error, that kind of post (reel or carousel) pauses this long
+MAX_TRIES = 3              # a post that keeps failing is given up after this many attempts
+GRACE_HOURS = 20           # GitHub often runs the 15-min schedule only every few hours; late posts still go out
 THUMB_OFFSET_MS = 300      # Reel cover = this moment of the video (frame 1 is the hook headline)
 SHARE_TO_FEED = True
 MEDIA_DIR = 'media'        # Reels in the repo/site:      media/c001_short.mp4
@@ -238,7 +241,10 @@ def api(s, method, path, **params):
     url = path if path.startswith('http') else f'{graph(s)}/{path}'
     q = {**params, 'access_token': s['token']} if s.get('token') else params
     for attempt in range(4):
-        r = requests.request(method, url, params=q, timeout=60)
+        if method == 'POST':                       # long captions go in the body, not the URL
+            r = requests.post(url, data=q, timeout=60)
+        else:
+            r = requests.request(method, url, params=q, timeout=60)
         if r.status_code < 500:
             break
         time.sleep(5 * (attempt + 1))
@@ -297,6 +303,8 @@ def publish_carousel(s, sched, it):
     if problem:
         raise RuntimeError(problem)
     kids = [api(s, 'POST', f"{s['ig']}/media", image_url=u, is_carousel_item='true')['id'] for u in urls]
+    for k in kids:                                  # every slide must be processed before the album is built
+        wait_ready(s, k, minutes=3)
     parent = api(s, 'POST', f"{s['ig']}/media", media_type='CAROUSEL', children=','.join(kids),
                  caption=caption(sched, it, 'carousel'))
     wait_ready(s, parent['id'], minutes=5)
@@ -351,16 +359,38 @@ def cmd_run(a):
         return
     s = settings(need_token=not a.dry_run)
     failed = 0
+    cool = log.setdefault('cooldown', {})
     for when, key, kind, it, _ in due:
+        until = cool.get(kind)
+        if until and dt.datetime.fromisoformat(until) > now:
+            print(f'{stamp()}  {key}: Instagram restricted {kind}s; paused until {until[:16]} UTC'); continue
+        tries = log.get('errors', {}).get(key, {}).get('tries', 0)
+        if tries >= MAX_TRIES:
+            print(f'{stamp()}  {key}: failed {tries} times, given up. Post it with: post {it["id"]} --kind {kind}'); continue
         late = (now - when).total_seconds() / 3600
+        if late > 48:
+            continue                                  # long past: don't flood the log
         if late > GRACE_HOURS:
             print(f'{stamp()}  {key}: {late:.1f} h late, skipped. Post it with: post {it["id"]} --kind {kind}'); continue
         print(f'{stamp()}  {key}: due {when:%d %b %H:%M}, posting')
         try:
             do_job(s, sched, log, key, kind, it, a.dry_run)
+            if log.get('errors', {}).pop(key, None) is not None:
+                save_json(LOG, log)
         except Exception as e:
             failed += 1
-            print(f'  {key}: FAILED {e}. It will be retried on the next run.')
+            msg = str(e).replace('\n', ' ')[:500]
+            print(f'  {key}: FAILED {msg}. It will be retried on the next run.')
+            print(f'::error title=Instagram {key} failed::{msg}')     # shows in the run summary
+            if not a.dry_run:                         # keep the reason in the log file too
+                log.setdefault('errors', {})[key] = dict(
+                    time=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'), error=msg, tries=tries + 1)
+                if msg.startswith(BLOCK_CODES):          # stop hammering a restricted action: that looks like spam
+                    cool[kind] = (now + dt.timedelta(hours=COOLDOWN_HOURS)).isoformat(timespec='seconds')
+                    print(f'::warning::Instagram restricted {kind}s; no {kind} attempts for {COOLDOWN_HOURS} h')
+                    save_json(LOG, log)
+                    continue
+                save_json(LOG, log)
     if failed and os.environ.get('GITHUB_ACTIONS'):
         sys.exit(1)                                  # makes the failed run show red in the Actions tab
 
@@ -373,7 +403,15 @@ def cmd_post(a):
     key = f'{a.id}:{a.kind}'
     if key in log['posts'] and not a.force:
         sys.exit(f"{key} was already posted ({log['posts'][key]['posted']}). Add --force to post again.")
-    do_job(settings(), sched, log, key, a.kind, it, False)
+    try:
+        do_job(settings(), sched, log, key, a.kind, it, False)
+    except Exception as e:
+        msg = str(e).replace('\n', ' ')[:500]
+        print(f'::error title=Instagram {key} failed::{msg}')
+        log.setdefault('errors', {})[key] = dict(
+            time=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'), error=msg)
+        save_json(LOG, log)
+        sys.exit(f'{key}: FAILED {msg}')
 
 
 def cmd_plan(a):
