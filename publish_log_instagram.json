@@ -134,7 +134,7 @@
   }
  },
  "cooldown": {
-  "carousel": "2026-12-26T03:58:45+00:00"
+  "carousel": "2026-12-27T02:22:10+00:00"
  },
  "errors": {
   "c017:carousel": {
@@ -164,6 +164,11 @@
   },
   "c027:carousel": {
    "time": "2026-12-25T15:59:44+00:00",
+   "error": "4 Topluluğumuzu korumak için bazı hareketleri kısıtlıyoruz. Hata yaptığımızı düşünüyorsan bize bildir.",
+   "tries": 1
+  },
+  "c028:carousel": {
+   "time": "2026-12-26T14:22:54+00:00",
    "error": "4 Topluluğumuzu korumak için bazı hareketleri kısıtlıyoruz. Hata yaptığımızı düşünüyorsan bize bildir.",
    "tries": 1
   }
